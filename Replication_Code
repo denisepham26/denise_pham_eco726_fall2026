@@ -1,0 +1,144 @@
+/*_____________________________________________________________________________
+
+Denise Pham 24316875
+Hunter College
+Eco 726 Replication Code
+_____________________________________________________________________________*/
+
+cap log close
+clear
+set more off
+log using Eco726_DPham_JuryVerdictReplication.log, replace
+use "/Users/masamune/Desktop/School/Hunter College/Fall 2026/Eco 726 Policy & Program Evaluation/Paper Ideas/ab_rh_punishment_severity_aejep_main copy.dta", clear
+
+*** Uses Stata Package ESTOUT:
+*ssc install estout, replace
+
+
+*drop trans1_convrate_ctrl trans1_post1 trans1_post2 trans1_pre trans1_sample trans2_post trans2_sample trans2_treat1 jury_number judge_name judge_number age age_18 age_missing session_count num_cases t_year
+
+/*_____________________________________________________________________________
+
+	Table 3: Baseline Results Calculations (Page 58)
+	
+_____________________________________________________________________________*/
+
+preserve
+
+	drop if plea_dummy == 1
+	keep if death_sample == 1
+	
+	
+	* Panel A: Guilty of Any Offense by Jury
+
+quietly eststo table3A_noncap_all1: reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat, vce(cluster offencesubcat_cat)
+
+quietly eststo table3A_noncap_all2:reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef, vce(cluster offencesubcat_cat)
+
+quietly eststo table3A_noncap_property:reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_prop == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3A_noncap_viol_sex:reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_viol == 1|off_sex == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3A_noncap_fraud:reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_fraud == 1, vce(cluster offencesubcat_cat)
+
+	* Panel B: Guilty of Original Offense by Jury
+	
+quietly eststo table3B_noncap_all1: reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat, vce(cluster offencesubcat_cat)
+
+quietly eststo table3B_noncap_all2:reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef, vce(cluster offencesubcat_cat)
+
+quietly eststo table3B_noncap_property:reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_prop == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3B_noncap_viol_sex:reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_viol == 1|off_sex == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3B_noncap_fraud:reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if off_fraud == 1, vce(cluster offencesubcat_cat)
+
+	* Panel C: Guilty of Lesser Offense by Jury
+
+quietly eststo table3C_lesser_all1: reg lesser_guilty_dummy_all i.not_death_punishable i.year i.month i.offencesubcat_cat if guilty_jury_dummy == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3C_lesser_all2:reg lesser_guilty_dummy_all i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3C_lesser_property:reg lesser_guilty_dummy_all i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_prop == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3C_lesser_viol_sex:reg lesser_guilty_dummy_all i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_viol == 1|off_sex == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3C_lesser_fraud:reg lesser_guilty_dummy_all i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_fraud == 1, vce(cluster offencesubcat_cat)
+
+	* Panel D: Mercy Recommendation Conditional on Guilty by Jury
+
+quietly eststo table3D_mercy_all1: reg mercy_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat if guilty_jury_dummy == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3D_mercy_all2:reg mercy_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3D_mercy_property:reg mercy_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_prop == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3D_mercy_viol_sex:reg mercy_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_viol == 1|off_sex == 1, vce(cluster offencesubcat_cat)
+
+quietly eststo table3D_mercy_fraud:reg mercy_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if guilty_jury_dummy == 1 & off_fraud == 1, vce(cluster offencesubcat_cat)
+
+
+
+esttab table3A_noncap_all1 table3A_noncap_all2 table3A_noncap_property table3A_noncap_viol_sex table3A_noncap_fraud, drop(*0.not_death_punishable *.year *.month *.offencesubcat_cat *num_defendants *maledef *_cons) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+
+esttab table3B_noncap_all1 table3B_noncap_all2 table3B_noncap_property table3B_noncap_viol_sex table3B_noncap_fraud, drop(*0.not_death_punishable *.year *.month *.offencesubcat_cat *num_defendants *maledef *_cons) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+
+esttab table3C_lesser_all1 table3C_lesser_all2 table3C_lesser_property table3C_lesser_viol_sex table3C_lesser_fraud, drop(*0.not_death_punishable *.year *.month *.offencesubcat_cat *num_defendants *maledef *_cons) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+
+esttab table3D_mercy_all1 table3D_mercy_all2 table3D_mercy_property table3D_mercy_viol_sex table3D_mercy_fraud, drop(*0.not_death_punishable *.year *.month *.offencesubcat_cat *num_defendants *maledef *_cons) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+
+restore
+
+
+/*_____________________________________________________________________________
+
+	Table 7: Heterogeneity Analysis (Page 70)
+	
+_____________________________________________________________________________*/
+
+preserve
+
+	keep if death_sample == 1
+	drop if plea_dummy == 1
+
+	* Panel A: Guilty of Any Offense by Jury
+	
+quietly eststo table7A_genderhetall: reg guilty_jury_dummy i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants, vce(cluster offencesubcat_cat)
+
+quietly eststo table7A_genderprop: reg guilty_jury_dummy i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants if off_prop == 1, vce(cluster offencesubcat_cat) 
+
+quietly eststo table7A_genderviol: reg guilty_jury_dummy i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants if off_viol == 1, vce(cluster offencesubcat_cat) 
+
+quietly eststo table7A_crimhist_base1832: reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if year>=1832, vce(cluster offencesubcat_cat)
+
+quietly eststo table7A_crimhist_control: reg guilty_jury_dummy i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef any_crim_history, vce(cluster offencesubcat_cat)
+
+quietly eststo table7A_crimhist_treat: reg guilty_jury_dummy i.not_death_punishable##i.any_crim_history i.year i.month i.offencesubcat_cat num_defendants maledef, vce(cluster offencesubcat_cat)
+
+	* Panel B: Guilty of Original Offense by Jury
+
+quietly eststo table7B_genderhetall: reg guilty_jury_dummy_full i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants, vce(cluster offencesubcat_cat)
+
+quietly eststo table7B_genderprop: reg guilty_jury_dummy_full i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants if off_prop == 1, vce(cluster offencesubcat_cat) 
+
+quietly eststo table7B_genderviol: reg guilty_jury_dummy_full i.not_death_punishable##i.maledef i.year i.month i.offencesubcat_cat num_defendants if off_viol == 1, vce(cluster offencesubcat_cat) 
+
+quietly eststo table7B_crimhist_base1832: reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef if year>=1832, vce(cluster offencesubcat_cat)
+
+quietly eststo table7B_crimhist_control: reg guilty_jury_dummy_full i.not_death_punishable i.year i.month i.offencesubcat_cat num_defendants maledef any_crim_history, vce(cluster offencesubcat_cat)
+
+quietly eststo table7B_crimhist_treat: reg guilty_jury_dummy_full i.not_death_punishable##i.any_crim_history i.year i.month i.offencesubcat_cat num_defendants maledef, vce(cluster offencesubcat_cat)
+
+esttab table7A_genderhetall table7A_genderprop table7A_genderviol table7A_crimhist_base1832 table7A_crimhist_control table7A_crimhist_treat, drop(*0.not_death_punishable* *.year *.month *.offencesubcat_cat *num_defendants *0.maledef* *_cons *0.any_crim_history) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+esttab table7B_genderhetall table7B_genderprop table7B_genderviol table7B_crimhist_base1832 table7B_crimhist_control table7B_crimhist_treat, drop(*0.not_death_punishable* *.year *.month *.offencesubcat_cat *num_defendants *0.maledef* *_cons *0.any_crim_history) cells(b(fmt(4)) se(par fmt(4))) stats(N r2, labels("Observations" "R-Squared"))
+
+
+restore
+
+
+**export delimited using "Eco726_DPham_Replication3.7.csv"
